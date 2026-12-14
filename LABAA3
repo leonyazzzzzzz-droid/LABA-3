@@ -1,0 +1,133 @@
+class MooreMachine:
+    def __init__(self):
+        self.state = "Ожидание карты"
+
+        self.outputs = {
+            "Ожидание карты": "Вставьте карту",
+            "Ввод PIN": "Введите PIN-код",
+            "Выбор операции": "Выберите операцию",
+            "Ошибка": "Ошибка операции"
+        }
+
+        self.transitions = {
+            ("Ожидание карты", "карта"): "Ввод PIN",
+            ("Ввод PIN", "верный PIN"): "Выбор операции",
+            ("Ввод PIN", "неверный PIN"): "Ошибка",
+            ("Выбор операции", "отмена"): "Ожидание карты",
+            ("Ошибка", "сброс"): "Ожидание карты"
+        }
+
+    def get_output(self):
+        return self.outputs[self.state]
+
+    def process(self, event):
+        key = (self.state, event)
+
+        if key in self.transitions:
+            self.state = self.transitions[key]
+
+        return self.get_output()
+
+# Проверка работы автомата
+atm = MooreMachine()
+
+print(atm.get_output())
+print(atm.process("карта"))
+print(atm.process("верный PIN"))
+print(atm.process("отмена"))
+
+
+class MealyMachine:
+    def __init__(self):
+        self.state = "Ожидание карты"
+
+        self.transitions = {
+            ("Ожидание карты", "карта"): ("Ввод PIN", "Карта принята"),
+            ("Ввод PIN", "верный PIN"): ("Выбор операции", "PIN подтверждён"),
+            ("Ввод PIN", "неверный PIN"): ("Ошибка", "Неверный PIN"),
+            ("Выбор операции", "отмена"): ("Ожидание карты", "Операция отменена"),
+            ("Ошибка", "сброс"): ("Ожидание карты", "Ошибка сброшена")
+        }
+
+    def process(self, event):
+        key = (self.state, event)
+
+        if key in self.transitions:
+            self.state, output = self.transitions[key]
+            return output
+
+        return "Неизвестное событие"
+
+# Проверка работы автомата Мили
+atm_mealy = MealyMachine()
+
+print("\nАвтомат Мили:")
+print(atm_mealy.process("карта"))
+print(atm_mealy.process("верный PIN"))
+print(atm_mealy.process("отмена"))
+
+
+
+import time
+
+# Сравнение производительности
+events = (["карта", "верный PIN", "отмена"] * 3334)[:10000]
+# Тест автомата Мура
+atm_moore = MooreMachine()
+
+start = time.time()
+
+for event in events:
+    atm_moore.process(event)
+
+moore_time = time.time() - start
+
+# Тест автомата Мили
+atm_mealy = MealyMachine()
+
+start = time.time()
+
+for event in events:
+    atm_mealy.process(event)
+
+mealy_time = time.time() - start
+
+print("\nСравнение времени:")
+print("Автомат Мура:", moore_time)
+print("Автомат Мили:", mealy_time)
+
+
+
+
+# Алгоритм Маркова
+
+def markov_algorithm(text):
+    rules = [
+        ("aa", "a", False),
+        ("bb", "b", False),
+        ("ab", "ab", True)
+    ]
+
+    while True:
+        changed = False
+
+        for old, new, stop in rules:
+            if old in text:
+                text = text.replace(old, new, 1)
+                changed = True
+
+                if stop:
+                    return text
+
+                break
+
+        if not changed:
+            break
+
+    return text
+
+# Проверка алгоритма Маркова
+print("\nАлгоритм Маркова:")
+result = markov_algorithm("aabb")
+print("Результат:", result)
+
